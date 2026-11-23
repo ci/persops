@@ -82,7 +82,17 @@ return {
               { detach = true }
             )
           elseif vim.env.REX_SESSION and herdr_direction then
-            vim.fn.jobstart({ "rex", "focus", herdr_direction, "-s", vim.env.REX_SESSION }, { detach = true })
+            local cmd = { "rex", "focus", herdr_direction, "-s", vim.env.REX_SESSION }
+            if herdr_direction == "left" then
+              -- Also enters the Rex keymap's sidebar mode past the left-most pane.
+              -- Rex servers without that keymap don't know the action.
+              cmd = {
+                "sh",
+                "-c",
+                'rex do -s "$REX_SESSION" -b "$REX_BLOCK" nav_left_edge || rex focus left -s "$REX_SESSION"',
+              }
+            end
+            vim.fn.jobstart(cmd, { detach = true })
           else
             ctx.wrap()
           end
