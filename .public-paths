@@ -15,3 +15,10 @@ modules/nvim
 modules/nvim.nix
 scripts/publish-public
 scripts/test-publish-public.py
+modules/rex.nix
+modules/rex
+modules/ai/herdr/hints.sh
+modules/ai/herdr/list-projects.sh
+modules/rec.nix
+modules/rec
+docs/rec.md
