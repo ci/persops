@@ -3,7 +3,7 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 
 // Catppuccin palettes (https://catppuccin.com/palette), matching the Mocha
-// setup used across persops (ghostty, nvim, tmux, starship, fish, yazi).
+// setup used across persops (ghostty, nvim, starship, fish, yazi).
 const mocha = {
   rosewater: '#f5e0dc',
   flamingo: '#f2cdcd',

@@ -1,7 +1,7 @@
 # persops-catppuccin
 
 A Catppuccin look for Claude in the desktop and mobile apps, matching the
-Catppuccin Mocha setup used across persops (Ghostty, Neovim, tmux, starship,
+Catppuccin Mocha setup used across persops (Ghostty, Neovim, starship,
 fish, yazi, jjui and Pi).
 
 - Dark mode: Catppuccin Mocha surfaces and text, with the page on `base`.

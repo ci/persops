@@ -66,24 +66,14 @@ return {
       },
     },
     config = function()
-      local herdr_directions = {
-        left = "left",
-        down = "down",
-        up = "up",
-        right = "right",
-      }
+      local pane_directions = { left = true, down = true, up = true, right = true }
 
       require("smart-splits").setup({
         at_edge = function(ctx)
-          local herdr_direction = herdr_directions[ctx.direction]
-          if vim.env.HERDR_ENV == "1" and herdr_direction then
-            vim.fn.jobstart(
-              { "herdr", "pane", "focus", "--direction", herdr_direction, "--current" },
-              { detach = true }
-            )
-          elseif vim.env.REX_SESSION and herdr_direction then
-            local cmd = { "rex", "focus", herdr_direction, "-s", vim.env.REX_SESSION }
-            if herdr_direction == "left" then
+          local direction = ctx.direction
+          if vim.env.REX_SESSION and pane_directions[direction] then
+            local cmd = { "rex", "focus", direction, "-s", vim.env.REX_SESSION }
+            if direction == "left" then
               -- Also enters the Rex keymap's sidebar mode past the left-most pane.
               -- Rex servers without that keymap don't know the action.
               cmd = {

@@ -1,6 +1,5 @@
 # Print every project directory, one per line: each directory under ~/p holding .git or
-# .jj, plus each entry in ~/ctf. The search roots and exclusions are `tms`'s. Shared by
-# herdr's prefix+f picker (project-picker.sh) and Rex's (modules/rex/init.lua).
+# .jj, plus each entry in ~/ctf. Feeds Rex's prefix+f picker (init.lua).
 excludes=(
   node_modules .venv target .elixir_ls _build deps dist assets public vendor .sass-cache
   wp-content tmp cache .next .vinxi .output .react-router .expo opensrc .context

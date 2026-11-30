@@ -27,7 +27,7 @@ let
     fi
     exec "$rex_bin" "$@"
   '';
-  # herdr's prefix+y hints picker, reading and typing through `rex` instead.
+  # prefix+y hints picker: pick a URL, path or hash out of the pane's text.
   rexHints = pkgs.writeShellApplication {
     name = "rex-hints";
     runtimeInputs = [
@@ -38,16 +38,16 @@ let
       pkgs.gnused
       pkgs.ripgrep
     ];
-    text = builtins.readFile ./ai/herdr/hints.sh;
+    text = builtins.readFile ./rex/hints.sh;
   };
-  # The projects herdr's prefix+f picker offers, for the Rex-native one in init.lua.
+  # The projects the prefix+f picker in init.lua offers.
   rexListProjects = pkgs.writeShellApplication {
     name = "rex-list-projects";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.fd
     ];
-    text = builtins.readFile ./ai/herdr/list-projects.sh;
+    text = builtins.readFile ./rex/list-projects.sh;
   };
   # init.lua runs inside the Rex server, whose PATH needn't include the Nix
   # profile, so its rex.exec calls get absolute store paths.

@@ -1,19 +1,12 @@
-# tmux-thumbs in a popup: pull copyable tokens (URLs, paths, hashes, IPs, ...) out of the
-# visible text of the pane underneath, newest first, and fzf one.
+# A hints picker in a popup: pull copyable tokens (URLs, paths, hashes, IPs, ...) out of
+# the visible text of the pane underneath, newest first, and fzf one.
 #   enter   copy to the clipboard
-#   tab     type it into the pane (like thumbs' uppercase hint)
+#   tab     type it into the pane
 #   ctrl-o  open it (URL or path)
-# herdr passes the pane in HERDR_ACTIVE_PANE_ID; Rex's `hints` action passes the block as $1.
-if [ -n "${1:-}" ]; then
-  read_pane() { rex capture -b "$1"; }
-  send_pane() { rex send -b "$1" "$2"; }
-  pane="$1"
-else
-  herdr="${HERDR_BIN_PATH:-herdr}"
-  read_pane() { "$herdr" pane read "$1" --source visible --format text; }
-  send_pane() { "$herdr" pane send-text "$1" "$2"; }
-  pane="${HERDR_ACTIVE_PANE_ID:?herdr did not pass HERDR_ACTIVE_PANE_ID}"
-fi
+# Rex's `hints` action passes the block as $1.
+pane="${1:?usage: rex-hints <block>}"
+read_pane() { rex capture -b "$1"; }
+send_pane() { rex send -b "$1" "$2"; }
 
 # Earlier patterns win where matches overlap, so keep the most specific first.
 patterns=(

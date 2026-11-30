@@ -1,4 +1,4 @@
--- Rex keymap, kept close to modules/ai/herdr.nix: ctrl+space prefix, plus
+-- Rex keymap: ctrl+space prefix (tmux-style bindings), plus
 -- ctrl+hjkl that moves through nvim splits and Rex panes as one grid.
 local TERM = "com.superlogical.terminal"
 local P = "ctrl+space>"
@@ -156,7 +156,7 @@ rex.bind(P .. "shift+k", "client.tab.previous")
 rex.bind(P .. ",", "client.tab.rename")
 rex.bind(P .. "shift+t", "client.tab.rename")
 
--- Sessions (herdr workspaces)
+-- Sessions
 rex.bind(P .. "s", "session.switch")
 rex.bind(P .. "w", "session.switch")
 rex.bind(P .. "shift+n", "session.new")
@@ -186,7 +186,7 @@ for i = 1, 9 do
   rex.bind(P .. i, "goto_session", { index = i })
 end
 
--- herdr's prefix+y popup opens in a floating pane over the window. Rex closes the
+-- The prefix+y popup opens in a floating pane over the window. Rex closes the
 -- layer when the command exits, but then focuses another pane and leaves zoom
 -- cleared, so the wrapper refocuses the pane and re-zooms before it exits.
 local POPUP_RESTORE = [[
@@ -243,7 +243,7 @@ rex.action({
 })
 rex.bind(P .. "y", "hints")
 
--- prefix+f: pick a project (herdr's list, from rex-list-projects) in the command
+-- prefix+f: pick a project (from rex-list-projects) in the command
 -- palette, then switch to a session that already has a terminal there, or start one.
 
 local function basename(path)
@@ -324,7 +324,7 @@ rex.action({
     end
     local home = os.getenv("HOME") or ""
     local open = project_sessions()
-    -- Projects with a session first, as in herdr's ● marks; each group stays sorted.
+    -- Projects with a session first; each group stays sorted.
     local items, closed = {}, {}
     for dir in exec_ok({ LIST_PROJECTS }):gmatch("[^\n]+") do
       local shown = dir
@@ -550,15 +550,14 @@ rex.bind("resize/q", "client.mode.exit")
 rex.bind("resize/enter", "client.mode.exit")
 
 -- Copy mode (Rex's own shift+cmd+c). Its defaults already cover tmux's
--- copy-mode-vi plus this repo's v/y (hjkl wbe 0^$ HML ^u^d^b^f g G { } / ? n N
+-- copy-mode-vi plus v/y (hjkl wbe 0^$ HML ^u^d^b^f g G { } / ? n N
 -- f F t T ; , o D v V ^v y enter, counts). prefix+esc keeps the whole chord on
--- the Defy's thumbs; prefix+[ stays for tmux/herdr muscle memory.
+-- the Defy's thumbs; prefix+[ stays for tmux muscle memory.
 rex.bind(P .. "esc", "pane.copy_mode.enter")
 rex.bind(P .. "[", "pane.copy_mode.enter")
 rex.bind(P .. "]", "pane.paste") -- tmux's paste-buffer
 -- What tmux's copy-mode-vi table adds on top: space starts a selection, r
--- toggles a block one, ctrl+c leaves, and ctrl+hjkl still move between panes
--- (tmux.conf).
+-- toggles a block one, ctrl+c leaves, and ctrl+hjkl still move between panes.
 rex.bind("copy/space", "pane.copy_mode.select", { mode = "char" })
 rex.bind("copy/r", "pane.copy_mode.select", { mode = "block" })
 rex.bind("copy/ctrl+c", "pane.copy_mode.exit")
