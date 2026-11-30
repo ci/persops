@@ -9,16 +9,12 @@ in
       agr = "agrind";
       gdp = "git diff | pbcopy";
       gdpa = "pbpaste | git apply";
-      sql2md = "pg_format --nocomment - | xargs -0 printf \"\`\`\`sql\\n%s\`\`\`\" | pbcopy";
-      # emacsclient = "/opt/homebrew/bin/emacs"; # EmacsForOSX: /Applications/Emacs.app/Contents/MacOS/bin/emacsclient
-      ee = "emacsclient -nw -c";
       k = "kubectl";
       ls = "eza --all --classify";
       ll = "eza --all --group --header --group-directories-first --long --git";
       lg = "eza --all --group --header --group-directories-first --long --git --git-ignore";
       le = "eza --all --group --header --group-directories-first --long --extended";
       lt = "eza --all --group --header --group-directories-first --tree --level 2";
-      magit = "ee -e '(progn (magit-status) (delete-other-windows))'";
     }
     // (
       if isLinux then
@@ -44,7 +40,6 @@ in
       gp = "git push";
       gpf = "git push --force-with-lease";
       gl = "git pull";
-      gdm = "git delete-merged-branches";
       glg = "git log";
       glg1 = "git log --oneline";
       gf = "git fetch --tags --force --prune";
