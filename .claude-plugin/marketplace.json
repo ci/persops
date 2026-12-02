@@ -22,6 +22,7 @@
         "./modules/ai/skills/propose",
         "./modules/ai/skills/prototype",
         "./modules/ai/skills/snag",
+        "./modules/ai/skills/socratic-tutor",
         "./modules/ai/skills/teach",
         "./modules/ai/skills/thoughts",
         "./modules/ai/skills/unslop"

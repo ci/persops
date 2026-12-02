@@ -108,6 +108,19 @@ class PublishPublicTest(unittest.TestCase):
         self.assertNotIn(LAN_IP, result.stderr)
         self.assertNotIn("personal.dev", result.stderr)
 
+    def test_upstream_license_contact_is_allowed_only_exactly(self) -> None:
+        (self.root / "modules/shared/tool.nix").write_text(
+            "# Copyright Jane Street Group, LLC <opensource-contacts@janestreet.com>\n"
+        )
+        self.commit("license contact")
+        result = self.publish("export", str(Path(self.tmp.name) / "out"), "--no-deny")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (self.root / "modules/shared/tool.nix").write_text("# someone-else" + "@janestreet.com\n")
+        self.commit("other address")
+        result = self.publish("export", str(Path(self.tmp.name) / "out2"), "--no-deny")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("email address", result.stderr)
+
     def test_deny_file_is_required_unless_no_deny(self) -> None:
         result = self.publish("export", str(Path(self.tmp.name) / "out"))
         self.assertEqual(result.returncode, 1)

@@ -1,0 +1,11 @@
+source = janestreet/agent_skills
+source_type = github
+profile = all
+installed_at = 2026-12-02T02:36:12Z
+requested_source = https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+requested_ref = master
+revision = 45a7e47ad18b692e0df94df5619bc38b482f3d51
+subpath = socratic-tutor
+via = bunx --bun skills add https://github.com/janestreet/agent_skills/tree/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor --skill \* --agent \* --yes --copy
+computed_hash = a472e23a8edf96c9a28b6e4ddb07ccab849a223231b05068dd9d276991776fc4
+local_patch_2026_12_02 = added UPSTREAM-LICENSE from the recorded upstream revision (MIT notice)

@@ -46,11 +46,15 @@ SAFE_EMAIL_DOMAINS = re.compile(
     r"(^|\.)(example\.(com|org|net)|test|invalid|email\.com|work\.com|workplace\.com|users\.noreply\.github\.com)$"
 )
 SAFE_EMAIL_USERS = {"git"}  # git@host:owner/repo remotes
+# Exact public contacts from vendored upstream license notices.
+SAFE_EMAILS = {"opensource-contacts@janestreet.com"}
 
 
 def has_private_email(text: str) -> bool:
     return any(
-        user not in SAFE_EMAIL_USERS and not SAFE_EMAIL_DOMAINS.search(domain.lower())
+        user not in SAFE_EMAIL_USERS
+        and f"{user}@{domain}".lower() not in SAFE_EMAILS
+        and not SAFE_EMAIL_DOMAINS.search(domain.lower())
         for user, domain in EMAIL.findall(text)
     )
 
