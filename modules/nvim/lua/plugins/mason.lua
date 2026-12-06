@@ -12,11 +12,12 @@ return {
       "goimports",
       "gofumpt",
     })
-    -- gopls and delve come from nix (modules/programming.nix): Mason builds
-    -- them with nix's go, so they link a nix glibc path and break after GC.
+    -- These come from nix (modules/programming.nix): Mason's gopls and delve
+    -- link a nix glibc path that GC removes, its marksman finds no ICU on
+    -- NixOS, and nix's ruby wrapper pins GEM_PATH past Mason's ruby-lsp gem.
     -- Mason prepends its bin dir to PATH, so also drop copies it already has,
     -- once a switch has put the nix binary in the home-manager profile.
-    local from_nix = { gopls = "gopls", delve = "dlv" }
+    local from_nix = { gopls = "gopls", delve = "dlv", marksman = "marksman", ["ruby-lsp"] = "ruby-lsp" }
     opts.ensure_installed = vim.tbl_filter(function(pkg)
       return not from_nix[pkg]
     end, opts.ensure_installed)

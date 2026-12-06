@@ -4,6 +4,8 @@ return {
     servers = {
       -- From nix (modules/programming.nix); see mason.lua.
       gopls = { mason = false },
+      marksman = { mason = false },
+      ruby_lsp = { mason = false },
       vtsls = {
         settings = {
           typescript = {

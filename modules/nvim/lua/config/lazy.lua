@@ -63,6 +63,8 @@ require("lazy").setup({
     version = false,
   },
   checker = { enabled = true, notify = false },
+  -- No plugin needs luarocks; skip the hererocks build lazy would otherwise want.
+  rocks = { enabled = false },
   performance = {
     rtp = {
       disabled_plugins = {
