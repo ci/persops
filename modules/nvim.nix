@@ -6,7 +6,9 @@
     viAlias = true;
     vimAlias = true;
     withPython3 = true;
-    withRuby = true;
+    # No Ruby rplugins, and the provider exports a read-only GEM_HOME that
+    # breaks ruby-lsp's composed bundle install.
+    withRuby = false;
     # Do not write HM's generated init.lua into the live checkout symlink.
     sideloadInitLua = true;
     # Lets the shared live Lua config tell personal and work hosts apart.
