@@ -12,3 +12,12 @@
   client for `usr/src/uts` (`_KERNEL`), one for userland. Build the cscope
   database with `<leader>Cb` from the checkout root; `<leader>C` holds the
   other cscope queries.
+
+## Toolchains
+
+gopls and delve come from nix (`modules/programming.nix`), not Mason: Mason
+builds them with nix's go, and they break once garbage collection removes the
+glibc they link. `mason.lua` uninstalls Mason's copies once the nix ones are in
+the home-manager profile. rust-analyzer also comes from nix and rejects old
+toolchains, so a weekly `rustup-stable` timer (a launchd agent on macOS) runs
+`rustup update stable`.

@@ -2,6 +2,8 @@ return {
   "neovim/nvim-lspconfig",
   opts = {
     servers = {
+      -- From nix (modules/programming.nix); see mason.lua.
+      gopls = { mason = false },
       vtsls = {
         settings = {
           typescript = {
