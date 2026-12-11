@@ -18,7 +18,9 @@
 gopls, delve, marksman and ruby-lsp come from nix (`modules/programming.nix`),
 not Mason. Mason builds gopls and delve with nix's go, and they break once
 garbage collection removes the glibc they link. Mason's marksman is a
-self-contained .NET build that finds no ICU on NixOS. nix's ruby wrapper pins
+self-contained .NET build that finds no ICU on NixOS, so marksman comes from
+nix on Linux only; on macOS nix would build .NET and Swift from source, and
+Mason's copy works. nix's ruby wrapper pins
 `GEM_PATH`, so it never sees Mason's ruby-lsp gem; ruby-lsp sits in that
 wrapper's gem set instead. `mason.lua` uninstalls Mason's copies once the nix
 ones are in the home-manager profile. rust-analyzer also comes from nix and rejects old
