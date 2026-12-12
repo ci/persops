@@ -186,17 +186,6 @@ for i = 1, 9 do
   rex.bind(P .. i, "goto_session", { index = i })
 end
 
--- The prefix+y popup opens in a floating pane over the window. Rex closes the
--- layer when the command exits, but then focuses another pane and leaves zoom
--- cleared, so the wrapper refocuses the pane and re-zooms before it exits.
-local POPUP_RESTORE = [[
-pane=$1 zoomed=$2
-shift 2
-"$@"
-rex focus "$pane" >/dev/null 2>&1
-[ -z "$zoomed" ] || rex zoom "$zoomed" --on >/dev/null 2>&1
-]]
-
 local function block_window(session_id, block_id)
   local view, err = rex.call("session.view", { session_id = session_id })
   if err ~= nil then
@@ -213,32 +202,24 @@ local function block_window(session_id, block_id)
   end
 end
 
-local function float_popup(ctx, command)
-  local window = block_window(ctx.session_id, ctx.block_id) or {}
-  local argv = { "sh", "-c", POPUP_RESTORE, "sh", ctx.block_id, window.zoomed_block_id or "" }
-  for _, arg in ipairs(command) do
-    argv[#argv + 1] = arg
-  end
-  local _, err = rex.session.new_layer({
-    window_id = window.window_id,
-    bounds = { 0.1, 0.15, 0.8, 0.7 },
-    focus = true,
-    layout = rex.layout.block({
-      flavor = "com.superlogical.terminal.shell",
-      options = { command = argv },
-    }),
-  })
-  if err ~= nil then
-    error(err, 0)
-  end
-end
-
 -- Pick a URL, path or hash from the pane: enter copies it, tab types it into the pane
 rex.action({
   name = "hints",
   title = "Copy or Type a Hint from the Pane",
   run = function(ctx)
-    float_popup(ctx, { "rex-hints", ctx.block_id })
+    local window = block_window(ctx.session_id, ctx.block_id) or {}
+    local _, err = rex.session.new_layer({
+      window_id = window.window_id,
+      bounds = { 0.1, 0.15, 0.8, 0.7 },
+      focus = true,
+      layout = rex.layout.block({
+        flavor = "com.superlogical.terminal.shell",
+        options = { command = { "rex-hints", ctx.block_id } },
+      }),
+    })
+    if err ~= nil then
+      error(err, 0)
+    end
   end,
 })
 rex.bind(P .. "y", "hints")
@@ -415,22 +396,6 @@ local function write_mark(id, name)
   })
 end
 
--- A pane marker that is a link to the session's marker: it reads the same
--- name, and stopping the session (removing its marker) leaves it dangling,
--- so a pane that hasn't started yet doesn't start. A pane's own marker
--- ("Record This Pane…") is kept.
-local function link_mark(id, session_id)
-  exec_ok({
-    "/bin/sh",
-    "-c",
-    '[ -e "$2" ] || { t="$1/.new.$$" && ln -sf "$3" "$t" && mv -f "$t" "$2"; }',
-    "sh",
-    REC_MARKS,
-    rec_mark(id),
-    (rec_mark(session_id):gsub("^.*/", "")),
-  })
-end
-
 local function session_label(session_id)
   local list = rex.call("session.list")
   for _, s in ipairs(list and list.sessions or {}) do
@@ -439,21 +404,6 @@ local function session_label(session_id)
     end
   end
   return ""
-end
-
--- The session's terminal block ids.
-local function session_terminals(session_id)
-  local blocks, detach = session_blocks(session_id)
-  local ids = {}
-  for _, b in ipairs(blocks) do
-    if b.creator_name == TERM then
-      ids[#ids + 1] = b.block_id
-    end
-  end
-  if detach then
-    detach()
-  end
-  return ids
 end
 
 -- Swap the session label through fn; session_blocks attaches the action's
@@ -507,8 +457,6 @@ rex.action({
         },
       })
       if choice == "stop" then
-        -- Panes that haven't reached a prompt yet hold a link to this
-        -- marker, so they don't start either.
         os.remove(mark)
         relabel_session(sid, function(label)
           return label:sub(1, 2) == "R " and label:sub(3) or label
@@ -522,12 +470,6 @@ rex.action({
       return
     end
     write_mark(sid, name)
-    -- The open panes also get a one-shot marker (a link to the session's),
-    -- which needs only REX_BLOCK in the shell; panes opened later go by the
-    -- session marker and REX_SESSION.
-    for _, id in ipairs(session_terminals(sid)) do
-      link_mark(id, sid)
-    end
     relabel_session(sid, function(label)
       return label:sub(1, 2) == "R " and label or "R " .. label
     end)

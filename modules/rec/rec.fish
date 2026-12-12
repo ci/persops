@@ -45,16 +45,18 @@ function __rec_rex_prompt --on-event fish_prompt
     jobs -q; and return
     set -l marks ~/rec/.rex
     set -l pane $marks/(string replace -a : _ -- $REX_BLOCK)
-    if not test -r $pane
-        # Panes opened after "Record This Session…" go by the session's
-        # marker, which needs REX_SESSION.
-        set -q REX_SESSION; or return
-        set -l session $marks/(string replace -a : _ -- $REX_SESSION)
+    if not test -r $pane; or test -L $pane
+        # Tabs can move between sessions. Only ask Rex when a session is marked.
+        set -l sessions $marks/session_*
+        set -q sessions[1]; or return
+        set -l sid (rex --autostart=false --timeout 1s session inspect "$REX_BLOCK" --json 2>/dev/null | jq -er '.session_id')
+        test -n "$sid"; or return
+        set -l session $marks/(string replace -a : _ -- $sid)
         test -r $session; or return
         # A pane that comes back here after a failed start (rec ran a plain
         # fish instead) waits for a new session marker; its own marker
         # ("Record This Pane…") always tries again.
-        set -l try "$REX_BLOCK "(path mtime -- $session)
+        set -l try "$REX_BLOCK $sid "(path mtime -- $session)
         test "$REC_TRIED" = "$try"; and return
         set -gx REC_TRIED $try
     end

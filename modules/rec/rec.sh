@@ -43,11 +43,10 @@ fi
 [ "${1:-}" != "--" ] || shift
 
 # Mark the Rex pane while it records, then put its label back.
+block=${REX_BLOCK:-}
 label=""
-# shellcheck disable=SC2016 # jq programs, single-quoted on purpose
 relabel() {
-  rex api call -s "$REX_SESSION" session.set_block_label \
-    "$("$jq_bin" -nc --arg b "$REX_BLOCK" --arg l "$1" '{block_id: $b, label: $l}')" >/dev/null 2>&1 || true
+  rex block rename -- "$block" "$1" >/dev/null 2>&1 || true
 }
 
 # Under --rex, rec.fish has exec'd rec in place of the pane's shell, so a
@@ -66,17 +65,24 @@ fail() {
   exit 1
 }
 
+session=""
+if [ -n "$block" ] && command -v rex >/dev/null 2>&1; then
+  info=$(rex --autostart=false block inspect "$block" --json 2>/dev/null || true)
+  session=$("$jq_bin" -r '.session_id // empty' <<<"$info" || true)
+  label=$("$jq_bin" -r '.block.label // empty' <<<"$info" || true)
+fi
+
 if [ -n "$rex" ]; then
   # The pane's own marker (record, used once) wins over the session's
   # (record_session, kept for every pane opened in the session).
   marks="$HOME/rec/.rex"
-  block=${REX_BLOCK:-}
-  session=${REX_SESSION:-}
-  if [ -n "$block" ] && [ -r "$marks/${block//:/_}" ]; then
+  # A symlink from an older keymap may point at a session the tab left.
+  pane="$marks/${block//:/_}"
+  if [ -n "$block" ] && [ -r "$pane" ] && [ ! -L "$pane" ]; then
     read_ok=0
-    name=$(head -n 1 "$marks/${block//:/_}" 2>/dev/null) || read_ok=1
+    name=$(head -n 1 "$pane" 2>/dev/null) || read_ok=1
     # Gone either way, so the plain fish a failure falls back to doesn't retry.
-    rm -f "$marks/${block//:/_}"
+    rm -f "$pane"
     [ "$read_ok" = 0 ] || fail "recording was stopped"
   elif [ -n "$session" ] && [ -r "$marks/${session//:/_}" ]; then
     name=$(head -n 1 "$marks/${session//:/_}" 2>/dev/null) || fail "recording was stopped"
@@ -153,14 +159,9 @@ for arg in "$@"; do
   cmd="${cmd:+$cmd }$(quote "$arg")"
 done
 
-if [ -n "${REX_SESSION:-}" ] && [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null 2>&1; then
-  # shellcheck disable=SC2016 # a jq program
-  label=$(rex api call -s "$REX_SESSION" session.describe_block \
-    "$("$jq_bin" -nc --arg b "$REX_BLOCK" '{block_id: $b}')" 2>/dev/null | "$jq_bin" -r '.block.label // empty' || true)
-  if [ -n "$label" ]; then
-    relabel "R"
-    trap 'relabel "$label"' EXIT
-  fi
+if [ -n "$label" ]; then
+  relabel "R"
+  trap 'relabel "$label"' EXIT
 fi
 
 # Only the file's base name goes to the screen: the directory holds the name.

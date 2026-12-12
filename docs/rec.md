@@ -15,7 +15,10 @@ Time Machine on the Mac) keep them like the rest of the home directory.
   records every pane of the session from its next prompt; run it again to stop
   new panes. "Record This Pane with asciinema…" records just the current pane.
   Nothing is typed into the panes: each pane's shell hands over to `rec` at its
-  next prompt, and the pane closes when the recorded shell exits.
+  next prompt, and the pane closes when the recorded shell exits. If you move
+  a tab before that prompt, the destination session decides whether to record.
+  A pane-specific request follows the pane. Moving a recording in progress
+  doesn't change its file or stop it.
 - While recording, the Rex pane label reads "R" and the starship prompt shows a
   red R. The name stays off screen: it only goes into the file path.
 

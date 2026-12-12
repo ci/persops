@@ -5,6 +5,8 @@
 #   ctrl-o  open it (URL or path)
 # Rex's `hints` action passes the block as $1.
 pane="${1:?usage: rex-hints <block>}"
+# Rex preserves zoom but can focus a different pane when the popup exits.
+trap 'rex focus "$pane" >/dev/null 2>&1 || true' EXIT
 read_pane() { rex capture -b "$1"; }
 send_pane() { rex send -b "$1" "$2"; }
 
