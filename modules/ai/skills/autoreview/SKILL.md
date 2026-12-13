@@ -7,7 +7,7 @@ description: "Auto Review closeout for Git and Jujutsu changes. Runs a Codex + C
 
 Run the bundled structured review helper as a closeout check. This is code review, not Guardian `auto_review` approval routing.
 
-By default the helper runs a two-reviewer panel against one frozen bundle: GPT-6.3 Astra at `medium` and Opus 5.5 (`claude-opus-5-5`) at `high`. Each slot uses its native CLI (`codex`, `claude`) when installed. Inside an Amp orb (`AMP_ORB=1`), and for whichever native CLI is missing, the slot runs through `amp` instead: `openai/gpt-6.3-astra` through the generated adapter plugin, and for Claude, Amp's `--mode claude-code` (your Claude subscription) when `amp --help` lists it, else `anthropic/claude-opus-5-5`. A missing slot with no `amp` is skipped with a note. `--engine`, `AUTOREVIEW_ENGINE`, or `--reviewers` replace the panel; keyed `--model`/`--thinking` overrides adjust it: `codex=...` and `claude=...` follow their slot even when Amp runs it (mapped to `openai/...`/`anthropic/...`; a `claude=` override moves the Claude slot off `claude-code`), and `amp=...` targets only the amp-backed GPT slot; and a bare `--model` is rejected because it would hit both reviewers. See Review Panels for model-specific effort defaults and limits.
+By default the helper runs a two-reviewer panel against one frozen bundle: GPT-6.2 Sol (`gpt-6.2-sol`) and Opus 5.5 (`claude-opus-5-5`), both at `high`. Each slot uses its native CLI (`codex`, `claude`) when installed. Inside an Amp orb (`AMP_ORB=1`), and for whichever native CLI is missing, the slot runs through `amp` instead: `openai/gpt-6.2-sol` through the generated adapter plugin, and for Claude, Amp's `--mode claude-code` (your Claude subscription) when `amp --help` lists it, else `anthropic/claude-opus-5-5`. A missing slot with no `amp` is skipped with a note. `--engine`, `AUTOREVIEW_ENGINE`, or `--reviewers` replace the panel; keyed `--model`/`--thinking` overrides adjust it: `codex=...` and `claude=...` follow their slot even when Amp runs it (mapped to `openai/...`/`anthropic/...`; a `claude=` override moves the Claude slot off `claude-code`), and `amp=...` targets only the amp-backed GPT slot; and a bare `--model` is rejected because it would hit both reviewers. See Review Panels for model-specific effort defaults and limits.
 
 Use when:
 
@@ -26,7 +26,7 @@ Do not require autoreview for a change whose entire diff is prose-only internal 
 - Reject unrealistic edge cases, speculative risks, unrelated rewrites, and fixes that over-complicate the codebase.
 - Prefer root-cause fixes at the right ownership boundary. A coherent refactor is appropriate when it removes the bug class, duplicate policy, stale paths, or ownership confusion; do not default to a symptom patch.
 - When an accepted finding exposes a bug class or repeated pattern, inspect its owner and relevant sibling implementations before fixing. Fix the same bug class across its owner-boundary neighborhood when practical; stop at unrelated invariants, different owners, and unapproved contract changes.
-- Keep going until structured review returns no accepted/actionable findings, only while the work remains inside the authorized task scope, capped at 5 rounds per closeout. If the cap hits, stop, tell the user the cap was reached, and list what was still open.
+- Keep going until structured review returns no accepted/actionable findings, only while the work remains inside the authorized task scope, capped at 7 rounds per closeout. If the cap hits, stop, tell the user the cap was reached, and list what was still open.
 - Nitpick escape hatch: if the remaining findings are style-only, taste-level, or speculative edge-casing with no real bug, reject them and stop early — but say so explicitly: report that you stopped early and summarize what the rejected findings said.
 - If a review-triggered fix changes code, rerun focused tests and rerun the structured review helper.
 - For security-audit suppression changes, verify accepted findings remain auditable: suppressed findings stay in structured output, active output keeps an unsuppressible suppression notice, and aggregate findings cannot hide unrelated active risk.
@@ -166,13 +166,13 @@ The default run is already a Codex + Claude panel. Pick reviewers explicitly wit
 Set reviewer models and thinking/effort explicitly:
 
 ```bash
-<autoreview-helper> --reviewers codex,claude --model codex=gpt-6.3-astra --thinking codex=medium --model claude=claude-opus-5-5 --thinking claude=high
+<autoreview-helper> --reviewers codex,claude --model codex=gpt-6.2-sol --thinking codex=high --model claude=claude-opus-5-5 --thinking claude=high
 ```
 
 Inline syntax is also supported:
 
 ```bash
-<autoreview-helper> --reviewers codex:gpt-6.3-astra:medium,claude:claude-opus-5-5:high
+<autoreview-helper> --reviewers codex:gpt-6.2-sol:high,claude:claude-opus-5-5:high
 ```
 
 The same engine may appear more than once with different models, which is how
@@ -180,19 +180,19 @@ an Amp orb runs the default panel through amp (`claude-code` selects Amp's
 Claude Code mode; it takes no model or thinking of its own):
 
 ```bash
-<autoreview-helper> --reviewers amp:openai/gpt-6.3-astra:medium,amp:claude-code
-<autoreview-helper> --reviewers amp:openai/gpt-6.3-astra:medium,amp:xai/grok-4.6:xhigh
+<autoreview-helper> --reviewers amp:openai/gpt-6.2-sol:high,amp:claude-code
+<autoreview-helper> --reviewers amp:openai/gpt-6.2-sol:high,amp:xai/grok-4.6:xhigh
 ```
 
 `AUTOREVIEW_MODEL` and `AUTOREVIEW_THINKING` env vars accept the same keyed
-syntax (`codex=gpt-6.3-astra,claude=claude-opus-5-5` or a bare global value) and sit between
+syntax (`codex=gpt-6.2-sol,claude=claude-opus-5-5` or a bare global value) and sit between
 CLI flags and built-in defaults.
 
-Codex maps thinking to `model_reasoning_effort`. Amp requires a `provider/model` id (default `openai/gpt-6.3-astra`) and maps thinking to the adapter plugin's `reasoningEffort`. On both engines these models accept only `low`, `medium`, `high`, `xhigh`, or `max`:
+Codex maps thinking to `model_reasoning_effort`. Amp requires a `provider/model` id (default `openai/gpt-6.2-sol`) and maps thinking to the adapter plugin's `reasoningEffort`. On both engines these models accept only `low`, `medium`, `high`, `xhigh`, or `max`:
 
+- `gpt-6.2-sol` and `gpt-6-astra` default to `high`.
 - `gpt-6.3-astra` and `gpt-6.2-astra` default to `medium`.
-- `gpt-6.2-sol` and `gpt-6.1-sol` default to `xhigh`.
-- `gpt-6-astra` defaults to `high`.
+- `gpt-6.1-sol` defaults to `xhigh`.
 
 Other models keep the Codex CLI reasoning config or default to `xhigh` on Amp. Grok defaults to `grok-4.6`. Pi and opencode use their CLI's configured model. Claude maps thinking to
 `--effort` (`low`-`max`, default `high`). Grok maps to `--effort`

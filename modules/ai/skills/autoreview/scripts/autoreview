@@ -34,7 +34,7 @@ THINKING_LEVELS_BY_ENGINE = {
     # passed to `opencode run --variant` (provider-specific reasoning effort)
     "opencode": {"minimal", "low", "medium", "high", "max"},
 }
-DEFAULT_GPT_MODEL = "gpt-6.3-astra"
+DEFAULT_GPT_MODEL = "gpt-6.2-sol"
 DEFAULT_MODEL_BY_ENGINE = {
     "codex": DEFAULT_GPT_MODEL,
     "claude": "claude-opus-5-5",
@@ -48,7 +48,7 @@ DEFAULT_THINKING_BY_ENGINE = {
 OPENAI_MODEL_DEFAULT_THINKING = {
     "gpt-6.3-astra": "medium",
     "gpt-6.2-astra": "medium",
-    "gpt-6.2-sol": "xhigh",
+    "gpt-6.2-sol": "high",
     "gpt-6.1-sol": "xhigh",
     "gpt-6-astra": "high",
 }
@@ -1700,7 +1700,7 @@ def parse_args() -> argparse.Namespace:
         default=os.environ.get("AUTOREVIEW_ENGINE"),
         help="Single review engine. Default (no --engine/AUTOREVIEW_ENGINE/--reviewers): Codex + Claude panel, via amp inside an orb or when a native CLI is missing.",
     )
-    parser.add_argument("--reviewers", help="Comma-separated review panel, e.g. codex,claude,amp,pi or codex:gpt-5.6-sol:high.")
+    parser.add_argument("--reviewers", help=f"Comma-separated review panel, e.g. codex,claude,amp,pi or codex:{DEFAULT_GPT_MODEL}:high.")
     parser.add_argument("--panel", action="store_true", help="Run a Codex/Claude review panel with --engine as the first reviewer.")
     parser.add_argument("--model", action="append", help="Model for all reviewers or engine=model. Repeatable. Overrides AUTOREVIEW_MODEL and built-in defaults.")
     parser.add_argument(
@@ -1711,7 +1711,7 @@ def parse_args() -> argparse.Namespace:
             "Codex: none, minimal, low, medium, high, xhigh, max. "
             "Claude: low, medium, high, xhigh, max. Amp: none, low, medium, high, xhigh, max. "
             "Codex and Amp (openai/...) require low through max for these models: "
-            "gpt-6.3-astra and gpt-6.2-astra default to medium, gpt-6.2-sol and gpt-6.1-sol to xhigh, gpt-6-astra to high. "
+            "gpt-6.2-sol and gpt-6-astra default to high, gpt-6.3-astra and gpt-6.2-astra to medium, gpt-6.1-sol to xhigh. "
             "Grok: low, medium, high, xhigh. "
             "Pi: off, minimal, low, medium, high, xhigh, max. OpenCode: minimal, low, medium, high, max."
         ),
@@ -1853,7 +1853,7 @@ def reviewer_args(args: argparse.Namespace) -> list[argparse.Namespace]:
         if global_model or env_global_model:
             raise SystemExit(
                 "a bare --model/AUTOREVIEW_MODEL would apply to both default reviewers; "
-                "use engine=model (e.g. codex=gpt-6-astra) or pick one with --engine"
+                f"use engine=model (e.g. codex={DEFAULT_GPT_MODEL}) or pick one with --engine"
             )
         reviewers = default_reviewers(args)
 

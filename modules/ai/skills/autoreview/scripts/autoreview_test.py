@@ -364,11 +364,11 @@ class EngineRoutingTests(unittest.TestCase):
     def summary(self, reviewers) -> list[tuple[str, str | None, str | None]]:
         return [(reviewer.engine, reviewer.model, reviewer.thinking) for reviewer in reviewers]
 
-    def test_default_panel_is_codex_astra_and_claude_opus(self) -> None:
+    def test_default_panel_is_codex_sol_and_claude_opus(self) -> None:
         reviewers = self.reviewers()
         self.assertEqual(
             self.summary(reviewers),
-            [("codex", "gpt-6.3-astra", "medium"), ("claude", "claude-opus-5-5", "high")],
+            [("codex", "gpt-6.2-sol", "high"), ("claude", "claude-opus-5-5", "high")],
         )
 
     def test_orb_runs_both_default_reviewers_through_amp(self) -> None:
@@ -376,17 +376,17 @@ class EngineRoutingTests(unittest.TestCase):
             with self.subTest(available=available):
                 self.assertEqual(
                     self.summary(self.reviewers(env={"AMP_ORB": "1"}, available=available)),
-                    [("amp", "openai/gpt-6.3-astra", "medium"), ("amp", "anthropic/claude-opus-5-5", "high")],
+                    [("amp", "openai/gpt-6.2-sol", "high"), ("amp", "anthropic/claude-opus-5-5", "high")],
                 )
 
     def test_amp_claude_slot_prefers_claude_code_mode(self) -> None:
         self.assertEqual(
             self.summary(self.reviewers(env={"AMP_ORB": "1"}, claude_code=True)),
-            [("amp", "openai/gpt-6.3-astra", "medium"), ("amp", "claude-code", None)],
+            [("amp", "openai/gpt-6.2-sol", "high"), ("amp", "claude-code", None)],
         )
         self.assertEqual(
             self.summary(self.reviewers(available=("codex", "amp"), claude_code=True)),
-            [("codex", "gpt-6.3-astra", "medium"), ("amp", "claude-code", None)],
+            [("codex", "gpt-6.2-sol", "high"), ("amp", "claude-code", None)],
         )
 
     def test_claude_code_failure_falls_back_to_amp_opus(self) -> None:
@@ -447,7 +447,7 @@ class EngineRoutingTests(unittest.TestCase):
             with self.subTest(arguments=arguments, env=env):
                 self.assertEqual(
                     self.summary(self.reviewers(*arguments, env=env, claude_code=True)),
-                    [("amp", "openai/gpt-6.3-astra", "low"), ("amp", "anthropic/claude-opus-5-5", "low")],
+                    [("amp", "openai/gpt-6.2-sol", "low"), ("amp", "anthropic/claude-opus-5-5", "low")],
                 )
 
     def test_amp_backed_slots_put_cli_above_env(self) -> None:
@@ -461,8 +461,8 @@ class EngineRoutingTests(unittest.TestCase):
             ("amp", "openai/gpt-5.6-sol", "low"),
         )
         self.assertEqual(
-            self.summary(self.reviewers("--thinking", "high", env={"AMP_ORB": "1", "AUTOREVIEW_THINKING": "codex=low"}))[0],
-            ("amp", "openai/gpt-6.3-astra", "high"),
+            self.summary(self.reviewers("--thinking", "medium", env={"AMP_ORB": "1", "AUTOREVIEW_THINKING": "codex=low"}))[0],
+            ("amp", "openai/gpt-6.2-sol", "medium"),
         )
 
     def test_claude_code_reviewer_only_gets_web_tools(self) -> None:
@@ -491,11 +491,11 @@ class EngineRoutingTests(unittest.TestCase):
     def test_missing_native_cli_falls_back_to_amp(self) -> None:
         self.assertEqual(
             self.summary(self.reviewers(available=("claude", "amp"))),
-            [("amp", "openai/gpt-6.3-astra", "medium"), ("claude", "claude-opus-5-5", "high")],
+            [("amp", "openai/gpt-6.2-sol", "high"), ("claude", "claude-opus-5-5", "high")],
         )
         self.assertEqual(
             self.summary(self.reviewers(available=("codex", "amp"))),
-            [("codex", "gpt-6.3-astra", "medium"), ("amp", "anthropic/claude-opus-5-5", "high")],
+            [("codex", "gpt-6.2-sol", "high"), ("amp", "anthropic/claude-opus-5-5", "high")],
         )
 
     def test_missing_cli_without_amp_is_skipped(self) -> None:
@@ -535,24 +535,24 @@ class EngineRoutingTests(unittest.TestCase):
 
     def test_codex_default_respects_effort_overrides(self) -> None:
         reviewer = self.reviewer(
-            "--thinking", "xhigh", env={"AUTOREVIEW_THINKING": "high"}
+            "--thinking", "xhigh", env={"AUTOREVIEW_THINKING": "medium"}
         )
-        self.assertEqual(reviewer.model, "gpt-6.3-astra")
+        self.assertEqual(reviewer.model, "gpt-6.2-sol")
         self.assertEqual(reviewer.thinking, "xhigh")
-        reviewer = self.reviewer(env={"AUTOREVIEW_THINKING": "high"})
-        self.assertEqual(reviewer.thinking, "high")
+        reviewer = self.reviewer(env={"AUTOREVIEW_THINKING": "medium"})
+        self.assertEqual(reviewer.thinking, "medium")
 
-    def test_astra_6_3_accepts_supported_efforts_and_rejects_unsupported(self) -> None:
+    def test_sol_6_2_accepts_supported_efforts_and_rejects_unsupported(self) -> None:
         for effort in ("low", "medium", "high", "xhigh", "max"):
             with self.subTest(effort=effort):
                 self.assertEqual(self.reviewer("--thinking", effort).thinking, effort)
         for effort in ("none", "minimal", "ultra"):
             with self.subTest(effort=effort):
-                with self.assertRaisesRegex(SystemExit, f"invalid thinking level for codex model gpt-6.3-astra: {effort}"):
+                with self.assertRaisesRegex(SystemExit, f"invalid thinking level for codex model gpt-6.2-sol: {effort}"):
                     self.reviewer(env={"AUTOREVIEW_THINKING": effort})
 
-    def test_explicit_previous_models_keep_effort_rules(self) -> None:
-        for model, effort in (("gpt-6.2-astra", "medium"), ("gpt-6.2-sol", "xhigh"), ("gpt-6.1-sol", "xhigh")):
+    def test_explicit_models_keep_effort_rules(self) -> None:
+        for model, effort in (("gpt-6.3-astra", "medium"), ("gpt-6.2-astra", "medium"), ("gpt-6.2-sol", "high"), ("gpt-6.1-sol", "xhigh")):
             with self.subTest(model=model):
                 self.assertEqual(self.reviewer("--engine", "codex", "--model", model).thinking, effort)
                 with self.assertRaisesRegex(SystemExit, f"invalid thinking level for codex model {model}: minimal"):
@@ -565,10 +565,10 @@ class EngineRoutingTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, f"invalid thinking level for amp model openai/{model}: none"):
                     self.reviewer("--engine", "amp", "--model", f"openai/{model}", "--thinking", "none")
 
-    def test_amp_engine_defaults_to_astra_6_3_medium(self) -> None:
+    def test_amp_engine_defaults_to_sol_6_2_high(self) -> None:
         reviewer = self.reviewer("--engine", "amp")
-        self.assertEqual((reviewer.engine, reviewer.model, reviewer.thinking), ("amp", "openai/gpt-6.3-astra", "medium"))
-        with self.assertRaisesRegex(SystemExit, "invalid thinking level for amp model openai/gpt-6.3-astra: none"):
+        self.assertEqual((reviewer.engine, reviewer.model, reviewer.thinking), ("amp", "openai/gpt-6.2-sol", "high"))
+        with self.assertRaisesRegex(SystemExit, "invalid thinking level for amp model openai/gpt-6.2-sol: none"):
             self.reviewer("--engine", "amp", "--thinking", "none")
         self.assertEqual(
             self.reviewer("--engine", "amp", "--model", "openai/gpt-5.6-sol", "--thinking", "none").thinking,
@@ -619,7 +619,7 @@ class EngineRoutingTests(unittest.TestCase):
 
     def test_environment_engine_wins_over_orb(self) -> None:
         reviewers = self.reviewers(env={"AMP_ORB": "1", "AUTOREVIEW_ENGINE": "codex"})
-        self.assertEqual(self.summary(reviewers), [("codex", "gpt-6.3-astra", "medium")])
+        self.assertEqual(self.summary(reviewers), [("codex", "gpt-6.2-sol", "high")])
 
     def test_explicit_model_and_effort_win_over_orb_defaults(self) -> None:
         reviewer = self.reviewer(
